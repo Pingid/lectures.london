@@ -9,8 +9,13 @@ on:
       - .github/workflows/deploy.yml
       - '@client/**'
       - '@package/**'
+      - '@worker/**'
+      - pnpm-lock.yaml
     branches:
       - main
+
+env:
+  CF_SEND_TELEMETRY: 'false'
 
 jobs:
   deploy:
@@ -19,29 +24,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - uses: pnpm/action-setup@v4
         name: Install pnpm
         with:
-          version: 10
           run_install: false
 
-      - name: Get pnpm store directory
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-
-      - uses: actions/cache@v4
-        name: Setup pnpm cache
+      - name: Install Node.js
+        uses: actions/setup-node@v4
         with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+          node-version: 24
+          cache: pnpm
 
       - name: Install dependancies
         run: pnpm install
@@ -61,16 +53,8 @@ jobs:
           SITE_URL: https://${{ secrets.SITE_DOMAIN }}
           GA_TRACKING_ID: ${{ secrets.GA_TRACKING_ID }}
 
-      - name: Deploy to netlify
+      - name: Deploy to Cloudflare
+        run: pnpm -C ./@worker run deploy --message 'Actions deploy ${{ github.ref_name }}'
         env:
-          build_directory: '@client/build/client'
-          functions_directory: '@client/build/functions'
-          install_command: 'echo Skipping installing the dependencies'
-          build_command: 'echo Skipping building the web files'
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-          NETLIFY_DEPLOY_MESSAGE: 'Actions deploy ${{ github.ref_name }}'
-          NETLIFY_DEPLOY_TO_PROD: true
-          DEBUG: '*'
-        run: pnpm netlify deploy --no-build --dir='./@client/build/client' --functions='./@client/build/functions' --message='Actions deploy ${{ github.ref_name }}' --prod --filter @lectures.london/client
-
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

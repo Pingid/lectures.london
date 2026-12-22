@@ -1,14 +1,13 @@
-import { createEffect, onCleanup, JSX, createMemo, createContext, useContext } from 'solid-js'
-import { createStore } from 'solid-js/store'
+import { createContext, createMemo, createStore, onSettled, useContext, type Element } from 'solid-js'
 import 'urlpattern-polyfill'
 
 export const createRouter = <T extends Record<string, any>>() => {
   const initial = { url: 'http://server.com', state: {} }
 
   // Context
-  const Context = createContext<ReturnType<typeof create>>([{} as any, {} as any])
-  const Provider = (props: { store: ReturnType<typeof create>; children: JSX.Element }) => (
-    <Context.Provider value={props.store}>{props.children}</Context.Provider>
+  const Context = createContext<ReturnType<typeof create>>()
+  const Provider = (props: { store: ReturnType<typeof create>; children: Element }) => (
+    <Context value={props.store}>{props.children}</Context>
   )
   const userRouter = () => useContext(Context)
 
@@ -17,20 +16,29 @@ export const createRouter = <T extends Record<string, any>>() => {
     const origin = () => (typeof window === 'undefined' ? 'http://server.com' : window.location.origin)
     const pathname = applyParams(props.key as any, props.params as any)
 
-    const [state, set] = createStore({
+    const [state, setStore] = createStore({
       ...initial,
       url: `${origin()}${pathname}`,
       state: props.state,
       previous: null as null | Partial<Record<'pathname' | 'url', string>>,
       query: '',
     })
+    const set = (next: Partial<typeof state>) =>
+      setStore((s) => {
+        Object.assign(s, next)
+      })
 
-    createEffect(() => {
+    onSettled(() => {
+      // The first history entry has no state, record it so navigating back can restore the page
+      if (!window.history.state?.data) {
+        window.history.replaceState({ data: props.state, previous: null }, '', window.location.href)
+      }
+
       const handler = (e: PopStateEvent) => {
         set({ url: window.location.href, state: e?.state?.data, previous: e?.state?.previous })
       }
       window.addEventListener('popstate', handler)
-      onCleanup(() => window.removeEventListener('popstate', handler))
+      return () => window.removeEventListener('popstate', handler)
     })
 
     const interupt =
@@ -73,14 +81,14 @@ export const createRouter = <T extends Record<string, any>>() => {
   }
 
   // path key matches current url
-  const match = <K extends keyof T & string>(key: K, params?: PathParams<K>) => {
-    const pattern = new URLPattern({ pathname: params ? applyParams(key, params) : key })
+  const match = <K extends keyof T & string>(key: K, params?: () => PathParams<K>) => {
+    const pattern = createMemo(() => new URLPattern({ pathname: params ? applyParams(key, params()) : key }))
     const [state] = userRouter()
 
     return createMemo(() => {
       const pth = state.url
       const st = state.state as T[K]
-      const m = pattern.exec(pth)
+      const m = pattern().exec(pth)
       if (!m) return null
       const params = m.pathname.groups as PathParams<K>
       return { active: true, params, state: st } as const
@@ -108,10 +116,9 @@ export const createRouter = <T extends Record<string, any>>() => {
       else q.set(key, value)
 
       const query = q.toString()
-      router.set('query', query)
       const next = `${url.origin}${url.pathname}${query ? `?${query}` : ''}`
-      window.history.replaceState(JSON.stringify(state.url), '', next)
-      router.set('url', next)
+      window.history.replaceState(window.history.state, '', next)
+      router.set({ query, url: next })
     }
 
     return [value, onChange] as const

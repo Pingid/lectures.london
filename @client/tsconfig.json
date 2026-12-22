@@ -1,5 +1,5 @@
 {
-  "extends": "../tsconfig.json",
+  "extends": "../tsconfig-base.json",
   "include": ["src/env.d.ts", "src", "www", "lectures.json", "hosts.json"],
   "compilerOptions": {
     // Enable top-level await, and other modern ESM features.
@@ -23,9 +23,8 @@
     "strict": true,
 
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
 
     "paths": { "@client/*": ["./*"] }
-  },
-  "references": [{ "path": "../@package/scrapers" }]
+  }
 }

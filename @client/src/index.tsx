@@ -1,5 +1,5 @@
 import LocalizedFormat from 'dayjs/plugin/localizedFormat'
-import { Show } from 'solid-js'
+import { Show, snapshot, untrack } from 'solid-js'
 import dayjs from 'dayjs'
 import { cn } from 'mcn'
 
@@ -14,9 +14,13 @@ import { router } from './router'
 dayjs.extend(LocalizedFormat)
 
 export const Page = (props: { data: Parameters<typeof getStore>[0]; page: Parameters<typeof router.create>[0] }) => {
+  // Island props only seed the stores: take plain copies, as history.state can't hold reactive proxies
+  const initial = untrack(() => ({ page: snapshot(props.page), data: snapshot(props.data) }))
+  const route = router.create(initial.page)
+  const store = getStore(initial.data)
   return (
-    <router.Provider store={router.create(props.page)}>
-      <StoreProvider store={getStore(props.data)}>
+    <router.Provider store={route}>
+      <StoreProvider store={store}>
         <Header />
         <Layout />
       </StoreProvider>

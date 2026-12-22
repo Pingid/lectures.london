@@ -1,10 +1,8 @@
-import { createEffect, createSignal } from 'solid-js'
+import { createEffect, createSignal, onSettled, snapshot } from 'solid-js'
 
 import { useFuse, SearchResult } from './useFuse'
 import { useStore } from './store'
 import { router } from '../router'
-
-const sanitize = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
 export const useSearch = () => {
   const [results, setresults] = createSignal<SearchResult[]>([])
@@ -14,11 +12,20 @@ export const useSearch = () => {
   const active = () => query().length > 1
 
   const fuse = useFuse((e) => (e.type === 'RESULTS' ? setresults(e.payload) : null))
-  createEffect(() => {
-    fuse.send(sanitize({ type: 'ADD_LECTURES', payload: { lectures: data.lectures, options } }))
-    if (active()) fuse.send({ type: 'SEARCH', payload: query() })
-  })
-  createEffect(() => {
+  // Index before searching: effects run in order, so a new list is indexed before it is queried
+  createEffect(
+    () => snapshot(data.lectures),
+    (lectures) => {
+      fuse.send({ type: 'ADD_LECTURES', payload: { lectures, options } })
+    },
+  )
+  createEffect(
+    () => ({ lectures: data.lectures, query: active() ? query() : null }),
+    ({ query }) => {
+      if (query) fuse.send({ type: 'SEARCH', payload: query })
+    },
+  )
+  onSettled(() => {
     const query = new URLSearchParams(window.location.search).get('query')
     if (query) setquery(query)
   })

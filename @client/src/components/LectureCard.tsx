@@ -8,13 +8,15 @@ import { Summary } from './Summary'
 
 export const LectureCard = (p: { lecture: Lecture }) => {
   let ref: HTMLDivElement | null = null
-  createEffect(() => {
-    const deps = { ...p.lecture }
-    setTimeout(() => {
-      if (!ref || !deps) return
-      ref.scrollTop = 0
-    }, 150)
-  })
+  createEffect(
+    () => p.lecture,
+    () => {
+      const timeout = setTimeout(() => {
+        if (ref) ref.scrollTop = 0
+      }, 150)
+      return () => clearTimeout(timeout)
+    },
+  )
 
   return (
     <div class="h-full max-h-full overflow-auto" ref={(x) => (ref = x)}>
@@ -26,10 +28,10 @@ export const LectureCard = (p: { lecture: Lecture }) => {
           <div class="font-medium">
             <p>{p.lecture.time_start && dayjs(p.lecture.time_start).format('MMMM D')}</p>
             <p>
-              <time dateTime={p.lecture.time_start}>
+              <time datetime={p.lecture.time_start}>
                 {p.lecture.time_start && dayjs(p.lecture.time_start).format('LT').toLowerCase()}
               </time>
-              <time dateTime={p.lecture.time_end}>
+              <time datetime={p.lecture.time_end}>
                 {p.lecture.time_end && dayjs(p.lecture.time_end).format(' - LT').toLowerCase()}
               </time>
             </p>
@@ -46,7 +48,7 @@ export const LectureCard = (p: { lecture: Lecture }) => {
 
           <ButtonLink
             icon={<CalenderIcon class="w-5 h-5" />}
-            tabIndex={0}
+            tabindex={0}
             href={applyParams('/:host/:lecture/calender.ics', {
               host: slugit(p.lecture.host.name),
               lecture: slugit(p.lecture.title),

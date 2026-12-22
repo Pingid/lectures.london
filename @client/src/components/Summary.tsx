@@ -1,22 +1,19 @@
-import { For } from 'solid-js'
+import { For, Match, Switch } from 'solid-js'
 
-export const Summary = (props: { lecture: Lecture }) => {
-  const cls = 'break-words [columns:auto_35ch] [orphans:7] [column-gap:1rem] my-3'
+const cls = 'break-words [columns:auto_35ch] [orphans:7] [column-gap:1rem] my-3'
 
-  if (props.lecture.summary_html?.trim()) {
-    return (
+export const Summary = (props: { lecture: Lecture }) => (
+  <Switch>
+    <Match when={props.lecture.summary_html?.trim()}>
       <div class={cls}>
         <div class="prose dark:prose-invert" innerHTML={props.lecture.summary_html} />
       </div>
-    )
-  }
-
-  if (props.lecture.summary?.trim()) {
-    return (
+    </Match>
+    <Match when={props.lecture.summary?.trim()}>
       <div class={cls}>
         <div class="prose dark:prose-invert">
           <For
-            each={props.lecture.summary
+            each={(props.lecture.summary ?? '')
               .split('\n')
               .map((x) => x.trim())
               .filter(Boolean)}
@@ -25,8 +22,6 @@ export const Summary = (props: { lecture: Lecture }) => {
           </For>
         </div>
       </div>
-    )
-  }
-
-  return null
-}
+    </Match>
+  </Switch>
+)

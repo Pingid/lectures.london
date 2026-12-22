@@ -6,8 +6,7 @@ export type SearchResult = {
 }
 
 export type ToWorker =
-  | { type: 'ADD_LECTURES'; payload: { lectures: Lecture[]; options: any } }
-  | { type: 'SEARCH'; payload: string }
+  { type: 'ADD_LECTURES'; payload: { lectures: Lecture[]; options: any } } | { type: 'SEARCH'; payload: string }
 
 export type FromWorker = { type: 'CREATED' } | { type: 'RESULTS'; payload: SearchResult[] }
 

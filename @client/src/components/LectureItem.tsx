@@ -6,7 +6,7 @@ import { router } from '../router'
 import { slugit } from '../util'
 
 export const LectureListItem = (p: { lecture: Lecture; disableTime?: boolean }) => {
-  const params = { host: slugit(p.lecture.host.name), lecture: slugit(p.lecture.title) }
+  const params = () => ({ host: slugit(p.lecture.host.name), lecture: slugit(p.lecture.title) })
   const m = router.match('/:host/:lecture', params)
   return (
     <article
@@ -21,7 +21,7 @@ export const LectureListItem = (p: { lecture: Lecture; disableTime?: boolean }) 
       </div>
       <div class={cn('w-full border-b transition-all pb-3 sm:pt-1', [!!m(), 'sm:pb-8 border-b-2', 'sm:pb-2'])}>
         <a
-          {...router.link({ to: '/:host/:lecture', params, state: p.lecture })}
+          {...router.link({ to: '/:host/:lecture', params: params(), state: p.lecture })}
           class={cn('hover:underline underline-offset-4', [
             !!m(),
             'underline [text-decoration-color:var(--fg2-color)]',

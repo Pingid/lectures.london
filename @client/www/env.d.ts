@@ -3,7 +3,7 @@
 /// <reference types="astro/client" />
 
 import type lecture from '../lectures.json'
-import type host from '../host.json'
+import type host from '../hosts.json'
 
 declare global {
   type Host = (typeof host)[number]

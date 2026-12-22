@@ -3,12 +3,9 @@
   "version": "1.0.0",
   "license": "MIT",
   "private": true,
-  "workspaces": [
-    "@package/*",
-    "@client"
-  ],
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "build": "pnpm build:ts && pnpm build:client",
+    "build": "pnpm build:ts && pnpm collect && pnpm build:client",
     "build:ts": "tsc -b -v",
     "build:client": "cd @client && pnpm build",
     "collect": "script-collect -l ./@client/lectures.json --hosts ./@client/hosts.json",
@@ -17,30 +14,19 @@
     "bluesky": "pnpm script-bluesky './@client/lectures.json'",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "clean:ts": "tsc -b --clean",
-    "watch:ts": "tsc -b --watch"
+    "watch:ts": "tsc -b --watch",
+    "deploy:worker": "pnpm -C ./@worker run deploy"
   },
   "devDependencies": {
     "@package/scripts": "workspace:^",
-    "esbuild": "^0.28.1",
-    "netlify-cli": "^26.1.0",
-    "prettier": "^3.8.4",
-    "typescript": "6.0.3"
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "7.1.2"
   },
   "prettier": {
     "semi": false,
     "singleQuote": true,
     "printWidth": 120,
     "trailingComma": "all"
-  },
-  "pnpm": {
-    "patchedDependencies": {
-      "unfluffjs": "patches/unfluffjs.patch"
-    },
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "netlify-cli",
-      "sharp",
-      "unix-dgram"
-    ]
   }
 }

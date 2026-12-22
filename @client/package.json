@@ -5,32 +5,32 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "pnpm tsc --noEmit && pnpm worker && env-cmd --silent -- astro build && mkdir build/functions || true",
+    "build": "pnpm tsc --noEmit && pnpm worker && env-cmd --silent -- astro build",
     "preview": "astro preview",
     "astro": "astro",
     "worker": "esbuild --bundle --platform=browser --target=esnext --minify ./src/worker/search.worker.ts --outfile='./public/search.worker.js'",
     "collect": "pnpm script-collect -l lectures.json --hosts hosts.json"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.18",
-    "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/solid-js": "^6.0.1",
-    "@solidjs/meta": "^0.29.4",
-    "astro": "^6.4.8",
-    "dayjs": "^1.11.21",
-    "fuse.js": "^7.4.2",
-    "ical-generator": "^11.0.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/solid-js": "^8.0.1",
+    "@solidjs/web": "^2.0.6",
+    "astro": "^7.5.2",
+    "dayjs": "^1.11.23",
+    "fuse.js": "^7.5.0",
+    "ical-generator": "^11.1.5",
     "mcn": "^0.0.5",
-    "solid-js": "^1.9.13",
-    "tailwindcss": "^4.3.1",
+    "solid-js": "^2.0.6",
+    "tailwindcss": "^4.3.5",
     "urlpattern-polyfill": "^10.1.0"
   },
   "devDependencies": {
     "@package/scripts": "workspace:^",
     "@tailwindcss/typography": "^0.5.20",
-    "@tailwindcss/vite": "^4.3.1",
+    "@tailwindcss/vite": "^4.3.5",
     "env-cmd": "^11.0.0",
-    "esbuild": "^0.28.1",
-    "typescript": "6.0.3"
+    "esbuild": "^0.28.2",
+    "typescript": "7.1.2"
   }
 }

@@ -1,4 +1,4 @@
-import { JSX } from 'solid-js/jsx-runtime'
+import type { JSX } from '@solidjs/web'
 
 export const CalenderIcon = (props: JSX.IntrinsicElements['svg']) => (
   <svg

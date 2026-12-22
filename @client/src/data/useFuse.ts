@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from 'solid-js'
+import { onSettled } from 'solid-js'
 import type Fuse from 'fuse.js'
 
 import { FromWorker, ToWorker, cleanSearchResults } from '../worker/search'
@@ -8,10 +8,10 @@ export const useFuse = (onMessage: (ev: FromWorker) => any) => {
   if (false && typeof Worker !== 'undefined') {
     let worker: Worker | null = null
     const send = (data: ToWorker) => Promise.resolve(worker?.postMessage(data))
-    createEffect(() => {
+    onSettled(() => {
       worker = new window.Worker('/search.worker.js')
       worker.onmessage = (ev: MessageEvent<FromWorker>) => onMessage(ev.data)
-      onCleanup(() => worker?.terminate())
+      return () => worker?.terminate()
     })
     return { send }
   }

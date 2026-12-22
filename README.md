@@ -1,6 +1,6 @@
 # Lectures London
 
-[![Deploy Status](https://api.netlify.com/api/v1/badges/098b9ec2-9b77-4917-989e-244a158b7b93/deploy-status)](https://app.netlify.com/sites/lectures-london/deploys)
+[![Deploy](https://github.com/Pingid/lectures.london/actions/workflows/deploy.yml/badge.svg)](https://github.com/Pingid/lectures.london/actions/workflows/deploy.yml)
 
 [lectures.london](https://lectures.london) is a directory of free public talks and lectures hosted by universities and institutions across London — covering law, art, philosophy, history, economics, science and more.
 
@@ -12,20 +12,21 @@ A scheduled GitHub Action runs daily to:
 
 1. **Scrape** each source into a single `lectures.json` + `hosts.json`.
 2. **Build** the static client from that data.
-3. **Deploy** to Netlify and **post** new lectures to social media.
+3. **Deploy** to Cloudflare Workers and **post** new lectures to social media.
 
 ## Project structure
 
 This is a pnpm workspace monorepo.
 
 - `@client` — the [Astro](https://astro.build) + [SolidJS](https://www.solidjs.com) website (search, RSS, calendar exports).
+- `@worker` — the Cloudflare Worker that serves the built client.
 - `@package/shears` — small HTML scraping/query toolkit.
 - `@package/scrapers` — one scraper per host, built on `shears`, normalising lectures into a shared schema.
 - `@package/scripts` — CLI tools (`collect`, `tweet`, `bluesky`) that drive the data pipeline.
 
 ## Getting started
 
-Requires [Node.js](https://nodejs.org) 22+ and [pnpm](https://pnpm.io) 10+.
+Requires [Node.js](https://nodejs.org) 24.24+ and [pnpm](https://pnpm.io) 12+.
 
 ```bash
 pnpm install        # install dependencies
@@ -50,6 +51,7 @@ Run from the repo root:
 | `pnpm collect` | Scrape all sources and write `lectures.json` / `hosts.json`. |
 | `pnpm watch:ts` | Rebuild packages on change during development. |
 | `pnpm tweet` / `pnpm bluesky` | Post upcoming lectures to social media (needs API credentials). |
+| `pnpm deploy:worker` | Scrape, build and deploy to Cloudflare from your machine. |
 | `pnpm format` | Format the codebase with Prettier. |
 
 ## Adding a new source

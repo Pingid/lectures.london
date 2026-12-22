@@ -14,16 +14,16 @@
   },
   "dependencies": {
     "css-select": "^7.0.0",
-    "dom-serializer": "^3.1.1",
+    "dom-serializer": "^3.2.0",
     "domhandler": "^6.0.1",
-    "domutils": "^4.0.2",
+    "domutils": "^4.1.2",
     "htmlparser2": "^12.0.0",
     "typeofit": "^0.0.8"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
-    "esbuild": "^0.28.1",
-    "typescript": "6.0.3",
-    "vitest": "^4.1.9"
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "^5.1.2"
   }
 }

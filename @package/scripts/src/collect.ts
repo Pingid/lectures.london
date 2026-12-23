@@ -46,6 +46,10 @@ const app = command({
       { concurrent: true },
     ).run()
 
+    // A source can break without throwing (e.g. changed markup), so call out any that found nothing
+    const empty = results.filter((x) => !x.lectures.length).map((x) => x.name)
+    if (empty.length) console.warn(`No lectures found for: ${empty.join(', ')}`)
+
     const lectures = results
       .map((y) => y.lectures.map((z) => ({ ...z, host: { id: hash(y.website), name: y.name, twitter: y.twitter } })))
       .flat()

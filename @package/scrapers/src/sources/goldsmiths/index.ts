@@ -1,7 +1,8 @@
 import * as s from '@package/shears'
 import unfluffModule from 'unfluffjs'
 
-const unfluff = unfluffModule as unknown as (html: string) => { text?: string }
+// The package's ESM entry wraps the function in a second `default`
+const unfluff = (unfluffModule as unknown as { default: (html: string) => { text?: string } }).default
 
 import { parseStartEnd } from '../../utility/index.js'
 import { crawler } from '../../context.js'
@@ -12,8 +13,8 @@ const info = {
   twitter: '@GoldsmithsUoL',
 }
 
-const url = () =>
-  `https://www.gold.ac.uk/events/?collection=goldsmiths-events&query=&f.Category|FUN2xbsph7ywx3p53hdwfamupkqt=Lecture&datepicker=`
+// The site's own "Lecture" filter returns nothing, so list every event and filter on each page's category instead
+const url = 'https://www.gold.ac.uk/events/'
 
 const image = s.map(
   s.query({
@@ -28,26 +29,36 @@ const image = s.map(
 )
 
 const lecture = s.query({
-  link: '@href',
-  title: 'h3',
-  merge: s.goto(
-    '@href',
-    s.query({
-      image,
-      summary: s.map(s.query(s.html), (x) => (x ? unfluff(x).text : undefined)),
-      location: `meta[name="location"]@content`,
-      times: s.map(s.query('meta[name="dates"]@content'), (x) => {
-        if (!x) return []
-        return x
-          .split(',')
-          .filter((x) => !!x.trim())
-          .map(parseStartEnd)
-      }),
-    }),
-  ),
+  title: 'h1',
+  category: 'meta[name="category"]@content',
+  image,
+  summary: s.map(s.query(s.html), (x) => (x ? unfluff(x).text : undefined)),
+  location: `meta[name="location"]@content`,
+  times: s.map(s.query('meta[name="dates"]@content'), (x) => {
+    if (!x) return []
+    return x
+      .split(',')
+      .filter((x) => !!x.trim())
+      .map(parseStartEnd)
+  }),
 })
 
-const getLectures = () => s.goto(url(), s.query(['article > a'], lecture))()
+/** Listing links go through a search redirect that serves a blank page, so take the real URL from its `url` param */
+const eventUrl = (href: string) => new URL(href, url).searchParams.get('url') ?? new URL(href, url).href
+
+const getLectures = async () => {
+  const links = await s.goto(url, s.query(['article.teaser--event > a@href']))()
+  // Recurring events are listed once per date, so fetch each page once before expanding its dates
+  const unique = [...new Set(links.filter((x): x is string => !!x).map(eventUrl))]
+
+  return Promise.all(
+    unique.map((link) =>
+      s
+        .goto(link, lecture)()
+        .then((x) => ({ ...x, link })),
+    ),
+  )
+}
 
 const getHost = () =>
   s
@@ -55,10 +66,13 @@ const getHost = () =>
     .then((x) => ({ ...info, description: x.description || '' }))
 
 export const run = crawler(async () => {
-  const result = await getLectures()
+  const events = await getLectures()
   const host = await getHost()
   return {
     ...host,
-    lectures: result.map((x) => (x?.merge.times || []).map((y) => ({ ...x, ...x?.merge, free: true, ...y }))).flat(),
+    lectures: events
+      .filter((x) => x.category === 'Lecture')
+      .map((x) => (x.times || []).map((time) => ({ ...x, ...time, free: true })))
+      .flat(),
   }
 })

@@ -1,6 +1,8 @@
 export * as londonSchoolOfEconomics from './london-school-of-economics/index.js'
 export * as schoolOfAdvancedStudy from './school-of-advanced-study/index.js'
 export * as francisCrickInstitute from './francis-crick-institute/index.js'
+export * as germanHistoricalInstitute from './german-historical-institute/index.js'
+export * as royalHistoricalSociety from './royal-historical-society/index.js'
 // export * as alanTuringInstitute from './alan-turing-institute'
 export * as wellcomeCollection from './wellcome-collection/index.js'
 export * as guildhallLibrary from './guildhall-library/index.js'

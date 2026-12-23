@@ -19,6 +19,12 @@ const lecture = s.query({
   summary: s.map(s.query('.m-entity__body', s.html), sanitizeText),
   summary_html: s.map(s.query(['.m-entity__body p'], s.html), (x) => x.map(sanitizeHtml).join('')),
   booking_link: s.map(s.query('.sidebar__register a@href'), (x) => `https://www.gresham.ac.uk${x}`),
+  location: s.map(s.query(['.sidebar__information--inner p']), (x) =>
+    x
+      .find((y) => y?.trim().startsWith('Venue:'))
+      ?.replace('Venue:', '')
+      .trim(),
+  ),
 })
 
 const getHost = () =>

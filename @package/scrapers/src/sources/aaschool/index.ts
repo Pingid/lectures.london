@@ -1,7 +1,8 @@
 import { request } from '@package/shears'
 
-import { sanitizeText } from '../../utility/index.js'
+import { fetchDom, parseStartEnd, sanitizeHtml, sanitizeText } from '../../utility/index.js'
 import { crawler } from '../../context.js'
+import { Lecture } from '../../entities.js'
 
 const info = {
   name: 'Architectural Association School of Architecture',
@@ -9,34 +10,54 @@ const info = {
   twitter: '@AASchool',
 }
 
-export const run = crawler(async () => {
-  const result = await request(
-    'https://www.aaschool.ac.uk/eventslisting.json?gettypefilter=quicklinkupcoming&gettopicfilter=1&getsearchfilter=&urlseries=0',
+const DAY = 24 * 60 * 60 * 1000
+
+/**
+ * The What's On listing page errors server side, so discover events through the sitemap. It holds thousands of past
+ * events, so keep pages edited recently and ignore the days where the CMS re-saved its archive in bulk.
+ */
+const eventUrls = (sitemap: string) => {
+  const entries = [...sitemap.matchAll(/<loc>([^<]*\/public\/whats-on\/[^<]*)<\/loc>\s*<lastmod>([^<]*)/g)].map(
+    ([, url, modified]) => ({ url: url!, modified: modified! }),
   )
+  const perDay = new Map<string, number>()
+  for (const x of entries) perDay.set(x.modified.slice(0, 10), (perDay.get(x.modified.slice(0, 10)) ?? 0) + 1)
 
-  // The site sits behind anti-bot protection that frequently answers with an
-  // HTML error/challenge page (HTTP 429). Degrade to no lectures instead of
-  // throwing a JSON parse error that would spam the collector logs.
-  const json = (await result.json().catch(() => null)) as { data?: any[] } | null
+  return entries
+    .filter((x) => perDay.get(x.modified.slice(0, 10))! <= 50)
+    .filter((x) => Date.now() - Date.parse(x.modified) < 120 * DAY)
+    .map((x) => x.url)
+}
 
-  if (!json?.data) {
-    console.warn(`aaschool: unexpected response (status ${result.status}); skipping`)
-    return { ...info, lectures: [] }
-  }
+const getLecture = async (link: string): Promise<Lecture | undefined> => {
+  const dom = await fetchDom(link)
+  const event = Array.from(dom.document.querySelectorAll('script[type="application/ld+json"]'))
+    .map((x: any) => JSON.parse(x.textContent))
+    .find((x) => x['@type'] === 'Event')
+  if (!event || /open days?|open jury|juries|how to apply/i.test(event.name)) return undefined
+
+  // The JSON-LD startDate is London time mislabelled as UTC, so read the date and time shown on the page instead
+  const text = dom.document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, '').replace(/(<[^>]*>)+/g, '\n')
+  const [, date] = /\nDate\n([^\n]+)/.exec(text) ?? []
+  const [, time] = /\nTime\n([^\n]+)/.exec(text) ?? []
+  if (!date || !time) return undefined
 
   return {
-    ...info,
-    lectures: json.data.map((x) => ({
-      link: `https://www.aaschool.ac.uk/publicprogramme/${x.slug}`,
-      title: x.title,
-      summary: sanitizeText(x.description),
-      summary_html: x.description,
-      speakers: x.speaker ? [{ name: x.speaker }] : [],
-      image: { src: `https://www.aaschool.ac.uk${x.mediaFile}` },
-      time_start: new Date(`${x.eventDate} ${x.eventStartTime}`).toISOString(),
-      time_end: new Date(`${x.eventDate} ${x.eventEndTime}`).toISOString(),
-      location: x.eventVenue,
-      free: true,
-    })),
+    ...parseStartEnd(`${date}, ${time}`),
+    link,
+    title: event.name,
+    summary: sanitizeText(event.description),
+    summary_html: sanitizeHtml(event.description),
+    image: event.image?.url ? { src: event.image.url } : undefined,
+    location: event.location?.name,
+    free: true,
   }
+}
+
+export const run = crawler(async () => {
+  const sitemap = await request(`${info.website}sitemap.xml`).then((x) => x.text())
+  // A few event pages fail to render, so skip those rather than losing the rest
+  const lectures = await Promise.all(eventUrls(sitemap).map((url) => getLecture(url).catch(() => undefined)))
+
+  return { ...info, lectures: lectures.filter(Boolean) }
 })

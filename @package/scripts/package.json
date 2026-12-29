@@ -6,6 +6,7 @@
   "license": "Private",
   "author": "Dan Beaven <dm.beaven@gmail.com>",
   "bin": {
+    "script-archive": "lib/archive.js",
     "script-bluesky": "lib/bluesky.js",
     "script-collect": "lib/collect.js",
     "script-tweet": "lib/tweet.js"
@@ -22,6 +23,7 @@
     "@actions/github": "^9.1.1",
     "@atproto/api": "^0.34.3",
     "@package/scrapers": "workspace:^",
+    "@package/storage": "workspace:^",
     "cmd-ts": "^0.15.0",
     "dayjs": "^1.11.23",
     "listr2": "^12.1.0",

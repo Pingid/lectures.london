@@ -12,6 +12,7 @@
     "collect": "pnpm script-collect -l lectures.json --hosts hosts.json"
   },
   "dependencies": {
+    "@package/storage": "workspace:^",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/solid-js": "^8.0.1",

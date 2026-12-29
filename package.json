@@ -9,6 +9,7 @@
     "build:ts": "tsc -b -v",
     "build:client": "cd @client && pnpm build",
     "collect": "script-collect -l ./@client/lectures.json --hosts ./@client/hosts.json",
+    "archive": "script-archive ./@client/lectures.json",
     "artifact": "script-artifact --name $ARTIFACT_NAME --token $GITHUB_TOKEN --owner Pingid --repo lectures-london --dest '@client'",
     "tweet": "pnpm script-tweet './@client/lectures.json'",
     "bluesky": "pnpm script-bluesky './@client/lectures.json'",

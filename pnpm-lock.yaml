@@ -212,12 +212,15 @@ importers:
       '@astrojs/solid-js':
         specifier: ^8.0.1
         version: 8.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(solid-js@2.0.6)(yaml@2.9.1)
+      '@package/storage':
+        specifier: workspace:^
+        version: link:../@package/storage
       '@solidjs/web':
         specifier: ^2.0.6
         version: 2.0.6(solid-js@2.0.6)
       astro:
         specifier: ^7.5.3
-        version: 7.5.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+        version: 7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
@@ -328,6 +331,9 @@ importers:
       '@package/scrapers':
         specifier: workspace:^
         version: link:../scrapers
+      '@package/storage':
+        specifier: workspace:^
+        version: link:../storage
       cmd-ts:
         specifier: ^0.15.0
         version: 0.15.0(supports-color@10.2.2)
@@ -388,7 +394,30 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  '@package/storage':
+    dependencies:
+      '@package/scrapers':
+        specifier: workspace:^
+        version: link:../scrapers
+      aws4fetch:
+        specifier: ^1.0.20
+        version: 1.0.20
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
   '@worker':
+    dependencies:
+      '@package/storage':
+        specifier: workspace:^
+        version: link:../@package/storage
     devDependencies:
       cf:
         specifier: 1.4.0
@@ -1963,6 +1992,9 @@ packages:
 
   await-lock@3.0.0:
     resolution: {integrity: sha512-eO6fLiSnrJrMdjWMNK8zbVRXPs2TKJg78iKZd9wDpN3na5tcoV6EoeiOlMgk2QaAQ1gIrK1YuMsJHXWqz89tSA==}
+
+  aws4fetch@1.0.20:
+    resolution: {integrity: sha512-/djoAN709iY65ETD6LKCtyyEI04XIBP5xVvfmNxsEP0uJB5tyaGBztSryRr4HqMStr9R06PisQE7m9zDTXKu6g==}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -4490,7 +4522,7 @@ snapshots:
 
   assertion-error@2.0.1: {}
 
-  astro@7.5.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
+  astro@7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.1
@@ -4538,7 +4570,7 @@ snapshots:
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.1.0
-      unstorage: 1.17.6
+      unstorage: 1.17.6(aws4fetch@1.0.20)
       verkit: 0.5.0
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -4581,6 +4613,8 @@ snapshots:
       - yaml
 
   await-lock@3.0.0: {}
+
+  aws4fetch@1.0.20: {}
 
   axobject-query@4.1.0: {}
 
@@ -5649,7 +5683,7 @@ snapshots:
 
   universal-user-agent@7.0.3: {}
 
-  unstorage@1.17.6:
+  unstorage@1.17.6(aws4fetch@1.0.20):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -5659,6 +5693,8 @@ snapshots:
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
+    optionalDependencies:
+      aws4fetch: 1.0.20
 
   urlpattern-polyfill@10.1.0: {}
 

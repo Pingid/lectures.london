@@ -9,6 +9,9 @@
     "deploy": "cf deploy",
     "preview": "cf previews deploy"
   },
+  "dependencies": {
+    "@package/storage": "workspace:^"
+  },
   "devDependencies": {
     "cf": "1.4.0",
     "typescript": "7.1.2",

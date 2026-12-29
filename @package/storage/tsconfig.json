@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig-base.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "composite": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "types": ["node"],
+    "outDir": "lib",
+    "rootDir": "src",
+    "tsBuildInfoFile": ".tsconfig.tsbuildinfo"
+  },
+  "references": [{ "path": "../scrapers" }]
+}

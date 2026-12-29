@@ -10,5 +10,5 @@
     "rootDir": "src",
     "tsBuildInfoFile": ".tsconfig.tsbuildinfo"
   },
-  "references": [{ "path": "../scrapers" }]
+  "references": [{ "path": "../scrapers" }, { "path": "../storage" }]
 }

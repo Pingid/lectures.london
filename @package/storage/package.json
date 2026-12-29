@@ -1,0 +1,27 @@
+{
+  "name": "@package/storage",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./slug": "./lib/slug.js",
+    "./memory": "./lib/backends/memory.js",
+    "./r2": "./lib/backends/r2.js",
+    "./s3": "./lib/backends/s3.js"
+  },
+  "license": "Private",
+  "author": "Dan Beaven <dm.beaven@gmail.com>",
+  "scripts": {
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@package/scrapers": "workspace:^",
+    "aws4fetch": "^1.0.20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

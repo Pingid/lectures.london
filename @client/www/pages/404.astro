@@ -1,6 +1,6 @@
 ---
 import { MetaGlobal } from '@client/src/components/Meta'
-import { Page404 } from '@client/src/components/404';
+import { ArchivePage } from '@client/src/components/Archive'
 import Scripts from '../layout/Scripts.astro'
 import { config } from '../config'
 import '../../src/css/index.css'
@@ -30,7 +30,8 @@ import '../../src/css/index.css'
     <meta name="keywords" content={[...config.keywords].join(',')} />
   </head>
   <body>
-    <Page404 />
+    <ArchivePage client:load />
+    <noscript>Page no longer exists. <a href="/">View lectures</a></noscript>
     <Scripts />
   </body>
 </html>

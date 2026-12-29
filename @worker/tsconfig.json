@@ -6,5 +6,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "tsBuildInfoFile": ".tsconfig.tsbuildinfo"
-  }
+  },
+  "references": [{ "path": "../@package/storage" }]
 }

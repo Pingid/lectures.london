@@ -2,6 +2,8 @@ import dayjs from 'dayjs'
 import fs from 'node:fs'
 import z from 'zod'
 
+import { slugit } from '@package/storage/slug'
+
 export const getTodaysLectures = async (file: string) => {
   return fs.promises
     .readFile(file, 'utf-8')
@@ -26,9 +28,3 @@ export type LectureSchema = z.infer<typeof LectureSchema>
 
 export const siteLink = (talk: LectureSchema) =>
   `https://lectures.london/${slugit(talk.host.name)}/${slugit(talk.title)}`
-
-const slugit = (str: string) =>
-  str
-    .replace(/[^\w\s]/gim, '')
-    .replace(/\s{1,}/gim, '-')
-    .toLowerCase()

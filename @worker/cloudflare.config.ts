@@ -7,8 +7,9 @@ export const worker = defineWorker({
   compatibilityDate: '2026-11-23',
   compatibilityFlags: ['nodejs_compat'],
   entrypoint,
-  observability: { enabled: true },
+  observability: { enabled: true, traces: { enabled: true } },
   // Every page is prerendered: unknown urls get 404.html, and urls have no trailing slash (matching the client router)
+  logpush: true,
   assets: { notFoundHandling: '404-page', htmlHandling: 'drop-trailing-slash' },
   env: { ASSETS: bindings.assets() },
 })

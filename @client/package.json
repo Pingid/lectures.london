@@ -16,7 +16,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/solid-js": "^8.0.1",
     "@solidjs/web": "^2.0.6",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "dayjs": "^1.11.23",
     "fuse.js": "^7.5.0",
     "ical-generator": "^11.1.5",

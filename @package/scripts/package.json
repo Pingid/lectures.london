@@ -20,7 +20,7 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
-    "@atproto/api": "^0.34.2",
+    "@atproto/api": "^0.34.3",
     "@package/scrapers": "workspace:^",
     "cmd-ts": "^0.15.0",
     "dayjs": "^1.11.23",
